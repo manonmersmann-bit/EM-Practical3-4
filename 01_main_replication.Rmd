@@ -1,0 +1,164 @@
+---
+title: 'Replication package: Behavioral Responses to Wealth Taxes'
+author: "Lisa, Nico, Manon"
+date: "2026-11-21"
+output:
+  pdf_document:
+    latex_engine: xelatex
+---
+
+```{r setup, include=FALSE}
+#knitr::opts_knit$set(root.dir = "~/Desktop/Zurich/EM/Practical 3-4/142381-V1/cross-canton")
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(haven); library(dplyr); library(fixest); library(ggplot2)
+```
+
+
+Data preparation: 
+```{r}
+
+chemin <- "data/all_ct.dta"
+df <- read_dta(chemin) %>%
+  mutate(canton = as.numeric(canton)) %>%
+  arrange(canton, year)
+
+
+# --- 1. Nettoyage ---
+wlth_vars <- c("sum_wlth_total", "sum_wlth_over_500k",
+               "sum_wlth_over_1000k", "sum_wlth_over_5000k")
+df <- df %>%
+  mutate(across(all_of(wlth_vars),
+                ~ if_else((canton_abb == "VD" & year <= 2004) |
+                          (canton_abb == "LU" & year <= 2005), NA_real_, .x)),
+         rev_wlth = if_else(year < 2003 | year > 2015, NA_real_, rev_wlth))
+
+# --- 2. Différences premières de logs, par canton ---
+dlog <- function(x) log(x) - log(dplyr::lag(x))
+
+df <- df %>%
+  group_by(canton) %>%
+  mutate(
+    d_log_sum_wlth_total          = dlog(sum_wlth_total),
+    d_log_nomtr_pct_wlth_top      = dlog(nomtr_pct_wlth_top / 100),
+    d_log_nomtr_inc_top           = dlog(nomtr_inc_top / 100),
+    d_log_noatr_ct_inher_500k     = dlog(noatr_ct_inher_500k / 100),
+    d_log_sum_wlth_over_1000k     = dlog(sum_wlth_over_1000k),
+    d_log_sum_wlth_over_5000k     = dlog(sum_wlth_over_5000k),
+  ) %>%
+  ungroup()
+
+# --- 3. Avances (f1, f2), valeur courante (l0) et retards (l1..l6), par canton ---
+add_dl <- function(d, v) {
+  d <- group_by(d, canton)
+  for (k in 1:2) d <- mutate(d, !!paste0(v, "_f", k) := dplyr::lead(.data[[v]], k))
+  d <- mutate(d, !!paste0(v, "_l0") := .data[[v]])
+  for (k in 1:6) d <- mutate(d, !!paste0(v, "_l", k) := dplyr::lag(.data[[v]], k))
+  ungroup(d)
+}
+wt <- "d_log_nomtr_pct_wlth_top"
+for (v in c(wt, "d_log_nomtr_inc_top", "d_log_noatr_ct_inher_500k")) df <- add_dl(df, v)
+
+terms_dl <- function(v) c(paste0(v, "_f", 2:1), paste0(v, "_l", 0:6))
+
+# --- 4. Régression (une colonne de la Table 5) ---
+run <- function(depvar, controls) {
+  rhs <- c(terms_dl(wt), "factor(year)")
+  if (controls >= 2) rhs <- c(rhs, "shr_sum_wlth_over_1000k_2003 * factor(year)")
+  if (controls >= 3) rhs <- c(rhs, terms_dl("d_log_nomtr_inc_top"))
+  if (controls >= 4) rhs <- c(rhs, terms_dl("d_log_noatr_ct_inher_500k"))
+  f <- as.formula(paste0("d_log_", depvar, " ~ ", paste(rhs, collapse = " + ")))
+  feols(f, data = df, cluster = ~canton)
+}
+
+# --- 5. Coefficients cumulés pour temps d'événement -3..6 (combinaisons linéaires) ---
+cum_coefs <- function(m, v = wt, xchange = 0.01) {
+  b <- coef(m); V <- vcov(m)
+  L <- matrix(0, 10, length(b), dimnames = list(NULL, names(b)))
+  f1 <- paste0(v, "_f1"); f2 <- paste0(v, "_f2"); l <- paste0(v, "_l", 0:6)
+  L[1, c(f1, f2)] <- -1          # t = -3
+  L[2, f1]        <- -1          # t = -2
+                                 # t = -1 : zéro (référence)
+  for (j in 1:7) L[3 + j, l[1:j]] <- 1   # t = 0..6
+  L <- L * xchange
+  est <- drop(L %*% b)
+  se  <- sqrt(diag(L %*% V %*% t(L)))
+  data.frame(event_time = -3:6, est = est, se = se,
+             t = est / se, p = 2 * pt(-abs(est / se), df = 26 - 1))
+}
+
+# --- 6. Lancer les 4 colonnes ---
+modeles <- lapply(1:4, function(c) run("sum_wlth_total", c))
+names(modeles) <- paste0("c", 1:4)
+
+m_1000 <- run("sum_wlth_over_1000k", 2)
+m_5000 <- run("sum_wlth_over_5000k", 2)
+
+
+```
+
+
+
+
+
+3.2. Replication of Table 5 
+
+```{r table5plot, message=FALSE, warning=FALSE}
+
+# Authors' estimates: Table 5, column [2], Brülhart et al. (2022)
+aut <- data.frame(
+  event_time = -3:6,
+  b  = c(0.042, -0.042, 0, 0.214, 0.205, 0.486, 0.495, 0.463, 0.511, 0.517),
+  se = c(0.081,  0.061, NA, 0.090, 0.105, 0.176, 0.181, 0.175, 0.199, 0.254)
+)
+
+cc <- cum_coefs(modeles$c2)
+comparaison <- data.frame(
+  t          = cc$event_time,
+  b_R        = round(cc$est, 3),
+  b_authors  = aut$b,
+  diff_b     = round(cc$est - aut$b, 3),
+  se_R       = round(cc$se, 3),
+  se_authors = aut$se
+)
+knitr::kable(comparaison,
+             caption = "Replication of Table 5, column 2 (authors' values: Brülhart et al., 2022)")
+nobs(modeles$c2)
+
+cc <- cum_coefs(modeles$c2)
+comparaison <- data.frame(
+  t          = cc$event_time,
+  b_R        = cc$est,    b_auteurs  = aut$b,
+  diff_b     = cc$est - aut$b,
+  se_R       = cc$se,     se_auteurs = aut$se
+)
+round(comparaison, 4)
+nobs(modeles$c2)   # to compare with N in table_5.txt
+```
+
+
+
+
+3.3. Replication of Figure 4
+
+
+```{r fig4plot, message=FALSE, warning=FALSE}
+
+cc <- cum_coefs(modeles$c2)
+cc$lo <- cc$est - qt(0.95, 25) * cc$se
+cc$hi <- cc$est + qt(0.95, 25) * cc$se
+
+ggplot(cc, aes(event_time, est)) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = -0.5, linetype = "dashed") +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2) +
+  geom_line() + geom_point() +
+  scale_x_continuous(breaks = -3:6) +
+  labs(x = "Years since reform",
+       y = "Log of aggregate wealth\n(relative to t = -1)") +
+  theme_minimal()
+
+```
+
+
+
+
