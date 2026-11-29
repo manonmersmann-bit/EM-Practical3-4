@@ -3,8 +3,8 @@
 Replication of the cross-canton analysis (Table 5, Figure 4) of Brülhart, Gruber, Krapf and Schmidheiny (2022), plus one extension.
 
 ## Contents
-- `replication_report.Rmd`: report
-- `replication_package.Rmd`: all code (data preparation, estimation, figures, tables, extension)
+- `01_main_replication.Rmd`: all code (data preparation, estimation, figures, tables, extension)
+- `02_extension.R`: code for extension
 - `data/all_ct.dta`: aggregate cantonal panel used in the report (source below)
 
 ## How to run
