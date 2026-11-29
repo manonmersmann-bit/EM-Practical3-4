@@ -22,7 +22,7 @@ df <- read_dta(chemin) %>%
   arrange(canton, year)
 
 
-# --- 1. Nettoyage ---
+# --- 1. Data preparation ---
 wlth_vars <- c("sum_wlth_total", "sum_wlth_over_500k",
                "sum_wlth_over_1000k", "sum_wlth_over_5000k")
 df <- df %>%
@@ -31,7 +31,7 @@ df <- df %>%
                           (canton_abb == "LU" & year <= 2005), NA_real_, .x)),
          rev_wlth = if_else(year < 2003 | year > 2015, NA_real_, rev_wlth))
 
-# --- 2. Différences premières de logs, par canton ---
+# --- 2. Difference in first log, per canton ---
 dlog <- function(x) log(x) - log(dplyr::lag(x))
 
 df <- df %>%
@@ -46,7 +46,7 @@ df <- df %>%
   ) %>%
   ungroup()
 
-# --- 3. Avances (f1, f2), valeur courante (l0) et retards (l1..l6), par canton ---
+# --- 3. Leads (f1, f2), current values (l0) and lags (l1..l6), per canton ---
 add_dl <- function(d, v) {
   d <- group_by(d, canton)
   for (k in 1:2) d <- mutate(d, !!paste0(v, "_f", k) := dplyr::lead(.data[[v]], k))
@@ -59,7 +59,7 @@ for (v in c(wt, "d_log_nomtr_inc_top", "d_log_noatr_ct_inher_500k")) df <- add_d
 
 terms_dl <- function(v) c(paste0(v, "_f", 2:1), paste0(v, "_l", 0:6))
 
-# --- 4. Régression (une colonne de la Table 5) ---
+# --- 4. Regression (column of Table 5) ---
 run <- function(depvar, controls) {
   rhs <- c(terms_dl(wt), "factor(year)")
   if (controls >= 2) rhs <- c(rhs, "shr_sum_wlth_over_1000k_2003 * factor(year)")
@@ -69,7 +69,7 @@ run <- function(depvar, controls) {
   feols(f, data = df, cluster = ~canton)
 }
 
-# --- 5. Coefficients cumulés pour temps d'événement -3..6 (combinaisons linéaires) ---
+# --- 5. Cumulated coefficients for lags -3..6 (linear combination) ---
 cum_coefs <- function(m, v = wt, xchange = 0.01) {
   b <- coef(m); V <- vcov(m)
   L <- matrix(0, 10, length(b), dimnames = list(NULL, names(b)))
@@ -85,7 +85,7 @@ cum_coefs <- function(m, v = wt, xchange = 0.01) {
              t = est / se, p = 2 * pt(-abs(est / se), df = 26 - 1))
 }
 
-# --- 6. Lancer les 4 colonnes ---
+# --- 6. Run the 4 columns ---
 modeles <- lapply(1:4, function(c) run("sum_wlth_total", c))
 names(modeles) <- paste0("c", 1:4)
 
