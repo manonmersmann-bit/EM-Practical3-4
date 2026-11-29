@@ -1,6 +1,6 @@
 ---
 title: 'Replication package: Behavioral Responses to Wealth Taxes'
-author: "Lisa, Nico, Manon"
+author: "Lisa Guarnera 22-316-285, Nico Buri 23-208-133, Manon Mersmann 22-401-913"
 date: "2026-11-21"
 output:
   pdf_document:
