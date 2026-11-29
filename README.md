@@ -1,9 +1,10 @@
 # PS3 replication: Behavioral Responses to Wealth Taxes
 
-Replication of the cross-canton analysis (Table 5, Figures 4) of Brülhart, Gruber, Krapf and Schmidheiny (2022), plus one extension.
+Replication of the cross-canton analysis (Table 5, Figure 4) of Brülhart, Gruber, Krapf and Schmidheiny (2022), plus one extension.
 
 ## Contents
-- `replication_report.Rmd`: report and all code (data preparation, estimation, figures, tables, extension)
+- `replication_report.Rmd`: report
+- `replication_package.Rmd`: all code (data preparation, estimation, figures, tables, extension)
 - `data/all_ct.dta`: aggregate cantonal panel used in the report (source below)
 
 ## How to run
