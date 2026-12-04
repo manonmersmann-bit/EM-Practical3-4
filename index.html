@@ -62,6 +62,54 @@
   font-size: 18px;
   line-height: 1.6;
 }
+.results-section {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.results-section h2 {
+  color: #963e30;
+  font: normal 28px/1.25 Georgia, serif;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font: 16px/1.5 Arial, sans-serif;
+}
+
+.results-table th,
+.results-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #ded8d2;
+  vertical-align: top;
+}
+
+.results-table tr > :first-child {
+  padding-left: 0;
+}
+
+.results-table thead th {
+  border-bottom: 2px solid #963e30;
+}
+
+.results-table tbody th {
+  font-weight: normal;
+}
+
+.results-table td:nth-child(2) {
+  color: #963e30;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table td:last-child,
+.table-note {
+  color: #56504c;
+  font: 14px/1.5 Arial, sans-serif;
+}
 </style>
 </head>
 <body>
@@ -86,5 +134,114 @@
   a tax cut. But does it rise enough for a canton to collect more revenue
   at a lower tax rate?
 </p>
+<section class="results-section">
+  <h2>Table 5 · Reported wealth after a wealth tax cut</h2>
+
+  <p id="results-message" role="status"></p>
+
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th scope="col">Time since the tax cut</th>
+        <th scope="col">Estimate</th>
+        <th scope="col">Interpretation</th>
+      </tr>
+    </thead>
+    <tbody id="results-rows"></tbody>
+  </table>
+
+  <p class="table-note">
+    Column (1). Estimates measure the cumulative change in log reported
+    taxable wealth following a one-percentage-point cut in the cantonal
+    wealth tax rate.
+  </p>
+</section>
+
+<script>
+  const periods = [
+    ["Wealth: at event", "Year of the cut",
+      "Estimated effect on reported wealth in the year of the cut."],
+    ["Wealth: 1 years after", "1 year later",
+      "Cumulative effect one year after the cut."],
+    ["Wealth: 2 years after", "2 years later",
+      "Cumulative effect two years after the cut."],
+    ["Wealth: 3 years after", "3 years later",
+      "Cumulative effect three years after the cut."],
+    ["Wealth: 4 years after", "4 years later",
+      "Cumulative effect four years after the cut."],
+    ["Wealth: 5 years after", "5 years later",
+      "Cumulative effect five years after the cut."],
+    ["Wealth: 6+ years after", "6 or more years later",
+      "Long-run effect, six or more years after the cut."]
+  ];
+
+  const tableBody = document.getElementById("results-rows");
+  const message = document.getElementById("results-message");
+
+  // Affiche les sept lignes avant même de choisir le fichier.
+  for (const [term, period, interpretation] of periods) {
+    const row = tableBody.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = period;
+    row.appendChild(heading);
+
+    const estimate = row.insertCell();
+    estimate.dataset.term = term;
+    estimate.textContent = "—";
+    row.insertCell().textContent = interpretation;
+  }
+
+  // Lit les champs du CSV exporté par R, y compris les champs entre guillemets.
+  function readFields(line) {
+    const fields = [];
+    const pattern = /(?:^|,)("(?:[^"]|"")*"|[^,]*)/g;
+    for (const match of line.matchAll(pattern)) {
+      fields.push(match[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
+    }
+    return fields;
+  }
+
+  async function loadTableEstimates() {
+
+    const cells = tableBody.querySelectorAll("[data-term]");
+    try {
+      const response = await fetch("./table5_results.csv");
+if (!response.ok) {
+  throw new Error("Table 5 data could not be loaded.");
+}
+const lines = (await response.text()).trim().split(/\r?\n/);
+      const headers = readFields(lines.shift());
+      const termColumn = headers.indexOf("Term");
+      const estimateColumn = headers.indexOf("(1)");
+
+      if (termColumn < 0 || estimateColumn < 0) {
+        throw new Error("The CSV must contain columns named Term and (1).");
+      }
+
+      const estimates = new Map();
+      for (const line of lines) {
+        const fields = readFields(line);
+        const value = fields[estimateColumn] || "";
+        // Dans "0.167 (0.099)", conserve l'estimation 0.167.
+        estimates.set(fields[termColumn], value.split("(")[0].trim());
+      }
+
+      for (const [term] of periods) {
+        if (!estimates.get(term)) throw new Error("Missing estimate: " + term);
+      }
+
+      for (const cell of cells) {
+        cell.textContent = estimates.get(cell.dataset.term);
+      }
+      message.textContent = "";
+    } catch (error) {
+      for (const cell of cells) cell.textContent = "—";
+      message.textContent = error.message;
+    }
+  }
+
+loadTableEstimates();
+</script>
 </body>
 </html>
