@@ -70,7 +70,7 @@
 
 .results-section h2 {
   color: #963e30;
-  font: normal 28px/1.25 Georgia, serif;
+  font: normal 24px/1.25 Georgia, serif;
 }
 
 .results-table {
@@ -138,6 +138,13 @@
   <h2>Table 5 · Reported wealth after a wealth tax cut</h2>
 
   <p id="results-message" role="status"></p>
+  <label for="model-spec">Model specification</label>
+<select id="model-spec">
+  <option value="(1)">(1) Baseline — year fixed effects</option>
+  <option value="(2)">(2) Add initial millionaire share × year effects</option>
+  <option value="(3)">(3) Also add income tax controls</option>
+  <option value="(4)">(4) Also add bequest tax controls</option>
+</select>
 
   <table class="results-table">
     <thead>
@@ -151,9 +158,9 @@
   </table>
 
   <p class="table-note">
-    Column (1). Estimates measure the cumulative change in log reported
-    taxable wealth following a one-percentage-point cut in the cantonal
-    wealth tax rate.
+    Estimates show the cumulative change in log reported taxable wealth
+    following a one-percentage-point cut in the cantonal wealth tax rate.
+    Each specification adds controls to the preceding one.
   </p>
 </section>
 
@@ -202,45 +209,52 @@
     return fields;
   }
 
-  async function loadTableEstimates() {
+const modelSelect = document.getElementById("model-spec");
+const estimateCells = tableBody.querySelectorAll("[data-term]");
+let resultsByTerm = new Map();
+let headers = [];
 
-    const cells = tableBody.querySelectorAll("[data-term]");
-    try {
-      const response = await fetch("./table5_results.csv");
-if (!response.ok) {
-  throw new Error("Table 5 data could not be loaded.");
-}
-const lines = (await response.text()).trim().split(/\r?\n/);
-      const headers = readFields(lines.shift());
-      const termColumn = headers.indexOf("Term");
-      const estimateColumn = headers.indexOf("(1)");
+function displayEstimates() {
+  const column = headers.indexOf(modelSelect.value);
 
-      if (termColumn < 0 || estimateColumn < 0) {
-        throw new Error("The CSV must contain columns named Term and (1).");
-      }
-
-      const estimates = new Map();
-      for (const line of lines) {
-        const fields = readFields(line);
-        const value = fields[estimateColumn] || "";
-        // Dans "0.167 (0.099)", conserve l'estimation 0.167.
-        estimates.set(fields[termColumn], value.split("(")[0].trim());
-      }
-
-      for (const [term] of periods) {
-        if (!estimates.get(term)) throw new Error("Missing estimate: " + term);
-      }
-
-      for (const cell of cells) {
-        cell.textContent = estimates.get(cell.dataset.term);
-      }
-      message.textContent = "";
-    } catch (error) {
-      for (const cell of cells) cell.textContent = "—";
-      message.textContent = error.message;
-    }
+  for (const cell of estimateCells) {
+    const fields = resultsByTerm.get(cell.dataset.term);
+    const value = fields?.[column] || "";
+    cell.textContent = value.split("(")[0].trim() || "—";
   }
+}
 
+async function loadTableEstimates() {
+  modelSelect.disabled = true;
+
+  try {
+    const response = await fetch("./table5_results.csv");
+    if (!response.ok) throw new Error("Table 5 data could not be loaded.");
+
+    const lines = (await response.text()).trim().split(/\r?\n/);
+    headers = readFields(lines.shift());
+    const termColumn = headers.indexOf("Term");
+
+    if (termColumn < 0 || !["(1)", "(2)", "(3)", "(4)"].every(
+      name => headers.includes(name)
+    )) {
+      throw new Error("The CSV is missing a required column.");
+    }
+
+    for (const line of lines) {
+      const fields = readFields(line);
+      resultsByTerm.set(fields[termColumn], fields);
+    }
+
+    displayEstimates();
+    modelSelect.disabled = false;
+    message.textContent = "";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+modelSelect.addEventListener("change", displayEstimates);
 loadTableEstimates();
 </script>
 </body>
