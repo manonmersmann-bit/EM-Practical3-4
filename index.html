@@ -157,6 +157,12 @@
     <tbody id="results-rows"></tbody>
   </table>
 
+<figure>
+  <img id="spec-figure" alt="Event study of reported wealth after a wealth tax cut"
+       style="width:100%; height:auto;">
+  <figcaption id="spec-caption" class="table-note"></figcaption>
+</figure>
+
   <p class="table-note">
     Estimates show the cumulative change in log reported taxable wealth
     following a one-percentage-point cut in the cantonal wealth tax rate.
@@ -257,5 +263,35 @@ async function loadTableEstimates() {
 modelSelect.addEventListener("change", displayEstimates);
 loadTableEstimates();
 </script>
+
+  <script>
+(function () {
+  const select  = document.getElementById("model-spec");
+  const figure  = document.getElementById("spec-figure");
+  const caption = document.getElementById("spec-caption");
+
+  const files = {
+    "(1)": "output/figure4_spec1.png",
+    "(2)": "output/figure4_spec2.png",
+    "(3)": "output/figure4_spec3.png",
+    "(4)": "output/figure4_spec4.png"
+  };
+  const captions = {
+    "(1)": "Cumulative effect of a 1 p.p. tax cut, year fixed effects only. 90% confidence intervals.",
+    "(2)": "Adds initial millionaire share × year effects. 90% confidence intervals.",
+    "(3)": "Also adds income tax controls. 90% confidence intervals.",
+    "(4)": "Also adds bequest tax controls. 90% confidence intervals."
+  };
+
+  function showFigure() {
+    figure.src = files[select.value];
+    caption.textContent = captions[select.value];
+  }
+
+  select.addEventListener("change", showFigure);
+  showFigure();
+})();
+</script>
+  
 </body>
 </html>
