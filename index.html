@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Mon site web</title>
+  <title>Website Replication "Behavioral responses to wealth taxes"</title>
   <style>
   .project-header {
     margin: 0 auto;
@@ -162,7 +162,9 @@
        style="width:100%; height:auto;">
   <figcaption id="spec-caption" class="table-note"></figcaption>
 </figure>
-
+  
+<p id="spec-note" class="table-note"></p>
+  
   <p class="table-note">
     Estimates show the cumulative change in log reported taxable wealth
     following a one-percentage-point cut in the cantonal wealth tax rate.
@@ -170,6 +172,17 @@
   </p>
 </section>
 
+  <section class="results-section">
+  <h2>Conclusion</h2>
+  <p>
+    Reported wealth is sensitive to changes in wealth taxation. The effect
+    appears in the year of the cut, grows over the following two years and
+    then levels off. However, reported wealth does not necessarily reflect
+    actual wealth: previously hidden or underreported wealth may also account
+    for part of the increase.
+  </p>
+</section>
+  
 <script>
   const periods = [
     ["Wealth: at event", "Year of the cut",
@@ -282,11 +295,18 @@ loadTableEstimates();
     "(3)": "Also adds income tax controls. 90% confidence intervals.",
     "(4)": "Also adds bequest tax controls. 90% confidence intervals."
   };
-
+  const notes = {
+  "(1)": "Baseline: only year fixed effects. This is the simplest comparison across cantons.",
+  "(2)": "Cantons with more millionaires may follow different wealth trends. Controlling for this, the effect after six or more years is about 0.52 log points per percentage-point cut, which the authors read as roughly 52%.",
+  "(3)": "Adds income tax changes, which could otherwise be confused with the effect of the wealth tax.",
+  "(4)": "Adds bequest tax changes. The effect remains of similar size, so the result does not depend on the set of controls."
+  };
+  
   function showFigure() {
-    figure.src = files[select.value];
-    caption.textContent = captions[select.value];
-  }
+  figure.src = files[select.value];
+  caption.textContent = captions[select.value];
+  document.getElementById("spec-note").textContent = notes[select.value];
+}
 
   select.addEventListener("change", showFigure);
   showFigure();
