@@ -189,9 +189,21 @@ body, body * {font-family:Georgia,serif!important}
 #exam h3 {font-weight:bold;letter-spacing:.06em;font-size:15px}
 .answer p:first-child {margin-top:0}
 .answer p:last-child {margin-bottom:0}
+
+html {scroll-padding-top:82px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+nav {position:sticky;top:0;z-index:20;background:white;border-bottom:1px solid #ded8d2;display:flex;justify-content:center;gap:clamp(16px,6vw,72px)}
+nav a {padding:16px 0 13px;color:#403633;text-decoration:none;font-size:clamp(15px,3.9vw,18px);border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current] {color:#963e30;border-color:currentColor}
 </style>
 </head>
 <body>
+<nav aria-label="Main">
+  <a href="#overview" aria-current="location">Overview</a>
+  <a href="#response">Findings</a>
+  <a href="#exam">Quiz</a>
+  <a href="#about">About</a>
+</nav>
 <header class="project-header" lang="en">
   <p class="paper-reference">
     Replication of “Behavioral Responses to Wealth Taxes: Evidence from Switzerland”
@@ -215,7 +227,7 @@ body, body * {font-family:Georgia,serif!important}
   a tax cut. But how large is this response, and how long does it take to
   appear?
 </p>
-<section class="results-section">
+<section class="results-section" id="overview">
   <div class="summary-box">
     <h2>The paper in a nutshell</h2>
     <p><strong>Question.</strong> When a Swiss canton lowers its wealth tax,
@@ -288,13 +300,12 @@ body, body * {font-family:Georgia,serif!important}
   </article>
   <article>
     <h3>QUESTION 2</h3>
-    <p>In specification (1), only year effects are included. Can we interpret
-    the estimates as the causal effect of the tax cut? Does your answer
-    change in specification (4), which adds many controls?</p>
+    <p>What important condition needs to hold for the estimated response to be interpreted as potentially causal? How can the graph help assess this condition?</p>
     <button class="action" aria-expanded="false" aria-controls="a2">Show answer +</button>
-    <div class="answer" id="a2" hidden><p>Neither specification alone establishes causality. Year effects in specification (1) account for changes common to all cantons. Suppose cantons tend to cut taxes when reported wealth is already rising faster there. Some of the subsequent increase might have happened even without the cut.</p>
-      <p>Compare the estimates two and three or more years before the cut with the reference year just before it. There is no clear systematic pre-trend, but the graph alone cannot rule one out.</p>
-      <p>Specification (4) allows trends to differ with the initial share of millionaires and controls for changes in income and bequest taxes. This addresses some alternative explanations. A local economic boom could still lead a canton to cut taxes and raise reported wealth independently. A causal interpretation requires that, after these adjustments, wealth would have followed comparable trends without the cut.</p></div>
+    <div class="answer" id="a2" hidden>
+      <p>Without the tax cut, reported wealth in the affected cantons should have followed a similar trend to that in the comparison cantons. Suppose wealth was already rising faster in cantons about to cut taxes. Some of the subsequent increase might have happened anyway.</p>
+      <p>On the <a href="#timeline">graph</a>, look at the points three or more years and two years before the cut. Compare them with the year immediately before the cut, which is set to zero by construction. The earlier estimates show no clear systematic pre-trend. That supports a causal interpretation, but the graph alone cannot prove it.</p>
+    </div>
   </article>
   <article>
     <h3>QUESTION 3</h3>
@@ -309,7 +320,7 @@ body, body * {font-family:Georgia,serif!important}
       these reflect a real increase in wealth.</p></div>
   </article>
 </section>
-<section class="results-section">
+<section class="results-section" id="about">
   <h2>What does this tell us?</h2>
 
   <div class="summary-box">
@@ -534,4 +545,18 @@ new ResizeObserver(()=>{if(width!==plot.clientWidth){width=plot.clientWidth;draw
 loadTableEstimates();
 </script>
 
+<script>
+const links = [...document.querySelectorAll("nav a")];
+function highlightSection(){
+  const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const active = bottom ? links.at(-1) : links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=100).pop() || links[0];
+  for(const link of links){
+    if(link===active) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+}
+addEventListener("scroll",highlightSection,{passive:true});
+new ResizeObserver(highlightSection).observe(document.body);
+highlightSection();
+</script>
 </body></html>
