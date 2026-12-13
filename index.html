@@ -166,3 +166,276 @@
 
 <section class="results-section">
   <div class="summary-box">
+    <h2>The paper in a nutshell</h2>
+    <p><strong>Question.</strong> When a Swiss canton lowers its wealth tax,
+    how much more wealth do its residents report to the tax authorities?</p>
+    <p><strong>Main takeaways.</strong></p>
+    <ul>
+      <li>Reported wealth rises after a tax cut: by roughly 20% in the year of
+      the cut and by about 50% two years later, per percentage-point cut.</li>
+      <li>Not all of this is new wealth. The authors estimate that about a
+      quarter comes from people moving to the canton and a fifth from higher
+      house prices, while roughly half is wealth that people previously did
+      not declare.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="results-section">
+  <h2>What happens to reported wealth after a tax cut?</h2>
+
+  <p id="results-message" role="status"></p>
+  <label for="model-spec">Version of the analysis</label>
+  <select id="model-spec">
+    <option value="(1)">(1) Baseline</option>
+    <option value="(2)">(2) Adjusting for cantons with many millionaires</option>
+    <option value="(3)">(3) Also adjusting for income taxes</option>
+    <option value="(4)">(4) Also adjusting for inheritance taxes</option>
+  </select>
+
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th scope="col">Time since the tax cut</th>
+        <th scope="col">Change in reported wealth</th>
+        <th scope="col">Interpretation</th>
+      </tr>
+    </thead>
+    <tbody id="results-rows"></tbody>
+  </table>
+
+  <figure>
+    <img id="spec-figure" alt="Event study of reported wealth after a wealth tax cut"
+         style="width:100%; height:auto;">
+    <figcaption id="spec-caption" class="table-note"></figcaption>
+  </figure>
+
+  <p id="spec-note" class="table-note"></p>
+
+  <p class="table-note">
+    The two points before the tax cut (t = −3 and t = −2) are close to zero,
+    which gives no sign of a trend in wealth before the reform.
+  </p>
+
+  <p class="table-note">
+    Estimates show the cumulative change in log reported taxable wealth
+    following a one-percentage-point cut in the cantonal wealth tax rate.
+    Standard errors, clustered by canton, are in parentheses.
+    Each specification adds controls to the preceding one.
+  </p>
+</section>
+
+<section class="results-section">
+  <h2>Test your understanding</h2>
+
+  <p><strong>Question 1.</strong> In specification (2), the effect two years
+  after the cut is 0.486 with a standard error of 0.176. How would you
+  interpret this number, and is it statistically significant?</p>
+  <details><summary>Show the answer</summary>
+    <p>A one-percentage-point cut raises reported wealth by about 0.49 log
+    points two years later, which the authors read as roughly 49%. The
+    t-statistic is 0.486 / 0.176 ≈ 2.8, so the effect is significant at
+    the 5% level.</p>
+  </details>
+
+  <p><strong>Question 2.</strong> In specification (1), only year effects are
+  included. Can we interpret the estimates as the causal effect of the tax
+  cut? Does your answer change in specification (4), which adds many
+  controls?</p>
+  <details><summary>Show the answer</summary>
+    <p>Not in specification (1). Cantons that cut their taxes may differ from
+    others in ways that also affect wealth, for example more millionaires or
+    changes in other taxes, so the estimate may mix the effect of the cut with
+    these differences (omitted variable bias).</p>
+    <p>Specification (4) controls for some of these differences, so it is
+    closer to a causal effect. But it is still not guaranteed: factors we do
+    not observe, such as a local economic boom that also led the canton to cut
+    taxes, may remain. That the estimates change little when controls are
+    added is reassuring, but it does not prove causality.</p>
+  </details>
+
+  <p><strong>Question 3.</strong> After a tax cut, a canton's reported wealth
+  rises by about 50%. Can we conclude that residents of the canton are 50%
+  richer? Give two reasons.</p>
+  <details><summary>Show the answer</summary>
+    <p>No. Reported wealth is what people declare, not what they own. Part of
+    the increase can come from richer people moving into the canton, from
+    higher house prices, and from wealth that people previously did not
+    declare and now report because the tax is lower. Only some of these
+    reflect a real increase in wealth.</p>
+  </details>
+</section>
+
+<section class="results-section">
+  <h2>What does this tell us?</h2>
+
+  <p><strong>What we find</strong></p>
+  <ul>
+    <li><strong>Reported wealth rises after a tax cut.</strong> The effect
+    appears in the year of the cut, roughly doubles after two years, and then
+    stays at about the same level.</li>
+    <li><strong>The result does not depend on the choice of controls.</strong>
+    The estimates remain of similar size when we add more controls to the
+    comparison between cantons.</li>
+  </ul>
+
+  <p><strong>What we cannot conclude</strong></p>
+  <ul>
+    <li><strong>This is reported wealth, not real wealth.</strong> Part of the
+    increase reflects people moving in and rising house prices, and a large
+    part may reflect wealth that was previously hidden or underreported.</li>
+    <li><strong>This does not tell us about tax revenue.</strong> Whether a
+    lower rate raises or lowers what a canton collects depends on who stays,
+    who moves in and how much more people declare, which this analysis does
+    not measure.</li>
+  </ul>
+</section>
+
+<section class="results-section">
+  <h2>Data and code</h2>
+  <p class="table-note">
+    Data: Brülhart et al. (2022), replication package,
+    <a href="https://doi.org/10.3886/E142381V1">doi.org/10.3886/E142381V1</a>.
+    Code and figures of this replication:
+    <a href="https://github.com/manonmersmann-bit/EM-Practical3-4">GitHub repository</a>.
+  </p>
+</section>
+
+  <script>
+  const periods = [
+    ["Wealth: at event", "Year of the cut",
+      "Estimated effect on reported wealth in the year of the cut."],
+    ["Wealth: 1 years after", "1 year later",
+      "Cumulative effect one year after the cut."],
+    ["Wealth: 2 years after", "2 years later",
+      "Cumulative effect two years after the cut."],
+    ["Wealth: 3 years after", "3 years later",
+      "Cumulative effect three years after the cut."],
+    ["Wealth: 4 years after", "4 years later",
+      "Cumulative effect four years after the cut."],
+    ["Wealth: 5 years after", "5 years later",
+      "Cumulative effect five years after the cut."],
+    ["Wealth: 6+ years after", "6 or more years later",
+      "Long-run effect, six or more years after the cut."]
+  ];
+
+  const tableBody = document.getElementById("results-rows");
+  const message = document.getElementById("results-message");
+
+  // Affiche les sept lignes avant même de choisir le fichier.
+  for (const [term, period, interpretation] of periods) {
+    const row = tableBody.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = period;
+    row.appendChild(heading);
+
+    const estimate = row.insertCell();
+    estimate.dataset.term = term;
+    estimate.textContent = "—";
+    row.insertCell().textContent = interpretation;
+  }
+
+  // Lit les champs du CSV exporté par R, y compris les champs entre guillemets.
+  function readFields(line) {
+    const fields = [];
+    const pattern = /(?:^|,)("(?:[^"]|"")*"|[^,]*)/g;
+    for (const match of line.matchAll(pattern)) {
+      fields.push(match[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
+    }
+    return fields;
+  }
+
+const modelSelect = document.getElementById("model-spec");
+const estimateCells = tableBody.querySelectorAll("[data-term]");
+let resultsByTerm = new Map();
+let headers = [];
+
+function displayEstimates() {
+  const column = headers.indexOf(modelSelect.value);
+
+  for (const cell of estimateCells) {
+    const fields = resultsByTerm.get(cell.dataset.term);
+    const value = fields?.[column] || "";
+    cell.textContent = value.trim() || "—";
+  }
+}
+
+async function loadTableEstimates() {
+  modelSelect.disabled = true;
+
+  try {
+    const response = await fetch("./table5_results.csv");
+    if (!response.ok) throw new Error("Table 5 data could not be loaded.");
+
+    const lines = (await response.text()).trim().split(/\r?\n/);
+    headers = readFields(lines.shift());
+    const termColumn = headers.indexOf("Term");
+
+    if (termColumn < 0 || !["(1)", "(2)", "(3)", "(4)"].every(
+      name => headers.includes(name)
+    )) {
+      throw new Error("The CSV is missing a required column.");
+    }
+
+    for (const line of lines) {
+      const fields = readFields(line);
+      resultsByTerm.set(fields[termColumn], fields);
+    }
+
+    displayEstimates();
+    modelSelect.disabled = false;
+    message.textContent = "";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+modelSelect.addEventListener("change", displayEstimates);
+loadTableEstimates();
+</script>
+
+<script>
+(function () {
+  const select = document.getElementById("model-spec");
+  const figure = document.getElementById("spec-figure");
+  const caption = document.getElementById("spec-caption");
+  const note = document.getElementById("spec-note");
+
+  const files = {
+    "(1)": "output/figure4_spec1.png",
+    "(2)": "output/figure4_spec2.png",
+    "(3)": "output/figure4_spec3.png",
+    "(4)": "output/figure4_spec4.png"
+  };
+  const captions = {
+    "(1)": "Baseline: only year effects. Dots are estimates, bars are 90% confidence intervals.",
+    "(2)": "Adjusting for cantons with many millionaires. Dots are estimates, bars are 90% confidence intervals.",
+    "(3)": "Also adjusting for income taxes. Dots are estimates, bars are 90% confidence intervals.",
+    "(4)": "Also adjusting for inheritance taxes. Dots are estimates, bars are 90% confidence intervals."
+  };
+  const notes = {
+    "(1)": "The baseline only accounts for shocks common to all cantons each year. It is the simplest version and the least protected against differences between cantons.",
+    "(2)": "Six or more years after the cut, the estimate is about 0.52 log points per percentage-point cut, which the authors read as roughly 52%.",
+    "(3)": "Adjusting for income tax changes leaves the pattern broadly unchanged: a rise in the year of the cut, then a larger and lasting effect.",
+    "(4)": "The effect remains of similar size when inheritance tax changes are also taken into account."
+  };
+
+  function showFigure() {
+    const spec = select.value;
+    figure.src = files[spec];
+    figure.alt = "Event study of reported wealth after a wealth tax cut, version " + spec;
+    caption.textContent = captions[spec];
+    note.textContent = notes[spec];
+  }
+
+  figure.onerror = function () {
+    caption.textContent = "The figure could not be loaded.";
+  };
+
+  select.addEventListener("change", showFigure);
+  showFigure();
+})();
+</script>
+</body>
+</html>
