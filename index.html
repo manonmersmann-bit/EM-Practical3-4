@@ -137,6 +137,50 @@
     font: 17px/1.6 Arial, sans-serif;
   }
   .summary-box h2 { margin-top: 0; }
+
+      /* Boîtes du quiz */
+  .quiz-box {
+    margin: 18px 0;
+    padding: 18px 24px;
+    border: 1px solid #ded8d2;
+    border-top: 4px solid #963e30;
+    background: #ffffff;
+    font: 16px/1.6 Arial, sans-serif;
+  }
+  .quiz-box .quiz-label {
+    margin: 0 0 8px;
+    color: #963e30;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .quiz-box p { margin: 0 0 10px; }
+  .quiz-box details {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #f6f1ec;
+    border-left: 4px solid #963e30;
+  }
+  .quiz-box summary {
+    cursor: pointer;
+    color: #963e30;
+    font-weight: bold;
+  }
+  .quiz-box details p { margin-top: 10px; }
+
+  /* Boîtes "What does this tell us?" */
+  .summary-box + .summary-box { margin-top: 16px; }
+  .summary-box h3 {
+    margin: 0 0 10px;
+    color: #963e30;
+    font: normal 20px/1.3 Georgia, serif;
+  }
+  .summary-box ul { margin: 0; padding-left: 20px; }
+  .summary-box li { margin-bottom: 8px; }
+  .summary-box.limits {
+    background: #efe3dc;
+  }
   </style>
 </head>
 <body>
@@ -228,77 +272,80 @@
 <section class="results-section">
   <h2>Test your understanding</h2>
 
-  <p><strong>Question 1.</strong> In specification (2), the effect two years
-  after the cut is 0.486 with a standard error of 0.176. How would you
-  interpret this number, and is it statistically significant?</p>
-  <details><summary>Show the answer</summary>
-    <p>A one-percentage-point cut raises reported wealth by about 0.49 log
-    points two years later, which the authors read as roughly 49%. The
-    t-statistic is 0.486 / 0.176 ≈ 2.8, so the effect is significant at
-    the 5% level.</p>
-  </details>
+  <div class="quiz-box">
+    <p class="quiz-label">Question 1</p>
+    <p>In specification (2), the effect two years after the cut is 0.486 with
+    a standard error of 0.176. How would you interpret this number, and is it
+    statistically significant?</p>
+    <details><summary>Show the answer</summary>
+      <p>A one-percentage-point cut raises reported wealth by about 0.49 log
+      points two years later, which the authors read as roughly 49%. The
+      t-statistic is 0.486 / 0.176 ≈ 2.8, so the effect is significant at
+      the 5% level.</p>
+    </details>
+  </div>
 
-  <p><strong>Question 2.</strong> In specification (1), only year effects are
-  included. Can we interpret the estimates as the causal effect of the tax
-  cut? Does your answer change in specification (4), which adds many
-  controls?</p>
-  <details><summary>Show the answer</summary>
-    <p>Not in specification (1). Cantons that cut their taxes may differ from
-    others in ways that also affect wealth, for example more millionaires or
-    changes in other taxes, so the estimate may mix the effect of the cut with
-    these differences (omitted variable bias).</p>
-    <p>Specification (4) controls for some of these differences, so it is
-    closer to a causal effect. But it is still not guaranteed: factors we do
-    not observe, such as a local economic boom that also led the canton to cut
-    taxes, may remain. That the estimates change little when controls are
-    added is reassuring, but it does not prove causality.</p>
-  </details>
+  <div class="quiz-box">
+    <p class="quiz-label">Question 2</p>
+    <p>In specification (1), only year effects are included. Can we interpret
+    the estimates as the causal effect of the tax cut? Does your answer
+    change in specification (4), which adds many controls?</p>
+    <details><summary>Show the answer</summary>
+      <p>Not in specification (1). Cantons that cut their taxes may differ
+      from others in ways that also affect wealth, for example more
+      millionaires or changes in other taxes, so the estimate may mix the
+      effect of the cut with these differences (omitted variable bias).</p>
+      <p>Specification (4) controls for some of these differences, so it is
+      closer to a causal effect. But it is still not guaranteed: factors we
+      do not observe, such as a local economic boom that also led the canton
+      to cut taxes, may remain. That the estimates change little when
+      controls are added is reassuring, but it does not prove causality.</p>
+    </details>
+  </div>
 
-  <p><strong>Question 3.</strong> After a tax cut, a canton's reported wealth
-  rises by about 50%. Can we conclude that residents of the canton are 50%
-  richer? Give two reasons.</p>
-  <details><summary>Show the answer</summary>
-    <p>No. Reported wealth is what people declare, not what they own. Part of
-    the increase can come from richer people moving into the canton, from
-    higher house prices, and from wealth that people previously did not
-    declare and now report because the tax is lower. Only some of these
-    reflect a real increase in wealth.</p>
-  </details>
+  <div class="quiz-box">
+    <p class="quiz-label">Question 3</p>
+    <p>After a tax cut, a canton's reported wealth rises by about 50%. Can we
+    conclude that residents of the canton are 50% richer? Give two
+    reasons.</p>
+    <details><summary>Show the answer</summary>
+      <p>No. Reported wealth is what people declare, not what they own. Part
+      of the increase can come from richer people moving into the canton,
+      from higher house prices, and from wealth that people previously did
+      not declare and now report because the tax is lower. Only some of
+      these reflect a real increase in wealth.</p>
+    </details>
+  </div>
 </section>
 
 <section class="results-section">
   <h2>What does this tell us?</h2>
 
-  <p><strong>What we find</strong></p>
-  <ul>
-    <li><strong>Reported wealth rises after a tax cut.</strong> The effect
-    appears in the year of the cut, roughly doubles after two years, and then
-    stays at about the same level.</li>
-    <li><strong>The result does not depend on the choice of controls.</strong>
-    The estimates remain of similar size when we add more controls to the
-    comparison between cantons.</li>
-  </ul>
+  <div class="summary-box">
+    <h3>What we find</h3>
+    <ul>
+      <li><strong>Reported wealth rises after a tax cut.</strong> The effect
+      appears in the year of the cut, roughly doubles after two years, and
+      then stays at about the same level.</li>
+      <li><strong>The result does not depend on the choice of controls.</strong>
+      The estimates remain of similar size when we add more controls to the
+      comparison between cantons.</li>
+    </ul>
+  </div>
 
-  <p><strong>What we cannot conclude</strong></p>
-  <ul>
-    <li><strong>This is reported wealth, not real wealth.</strong> Part of the
-    increase reflects people moving in and rising house prices, and a large
-    part may reflect wealth that was previously hidden or underreported.</li>
-    <li><strong>This does not tell us about tax revenue.</strong> Whether a
-    lower rate raises or lowers what a canton collects depends on who stays,
-    who moves in and how much more people declare, which this analysis does
-    not measure.</li>
-  </ul>
-</section>
-
-<section class="results-section">
-  <h2>Data and code</h2>
-  <p class="table-note">
-    Data: Brülhart et al. (2022), replication package,
-    <a href="https://doi.org/10.3886/E142381V1">doi.org/10.3886/E142381V1</a>.
-    Code and figures of this replication:
-    <a href="https://github.com/manonmersmann-bit/EM-Practical3-4">GitHub repository</a>.
-  </p>
+  <div class="summary-box limits">
+    <h3>What we cannot conclude</h3>
+    <ul>
+      <li><strong>This is reported wealth, not real wealth.</strong> Part of
+      the increase reflects people moving in and rising house prices, and a
+      large part may reflect wealth that was previously hidden or
+      underreported.</li>
+      <li><strong>This does not tell us about tax revenue.</strong> Whether a
+      lower rate raises or lowers what a canton collects depends on who
+      stays, who moves in and how much more people declare, which this
+      analysis does not measure.</li>
+    </ul>
+  </div>
 </section>
 
   <script>
