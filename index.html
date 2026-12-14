@@ -195,12 +195,24 @@ html {scroll-padding-top:82px}
 nav {position:sticky;top:0;z-index:20;background:white;border-bottom:1px solid #ded8d2;display:flex;justify-content:center;gap:clamp(16px,6vw,72px)}
 nav a {padding:16px 0 13px;color:#403633;text-decoration:none;font-size:clamp(15px,3.9vw,18px);border-bottom:3px solid transparent}
 nav a:hover,nav a[aria-current] {color:#963e30;border-color:currentColor}
+#extension{margin-top:58px;border-top:1px solid #ded8d2;padding-top:36px}
+#extension h2{margin:0;font-size:clamp(30px,4vw,44px);letter-spacing:-.025em}
+#ext-plot{position:relative;color:#635851;font-size:14px}
+#ext-plot svg{display:block;overflow:visible}
+#ext-plot text{fill:currentColor}
+.ext-points{position:absolute;inset:0;pointer-events:none}
+.ext-points button{pointer-events:auto}
+#ext-tip{position:absolute;transform:translate(-50%,-100%);background:#392b27;color:white;padding:9px 15px;border-radius:6px;pointer-events:none;text-align:center;white-space:nowrap;font-size:13px}
+#ext-tip strong{display:block;font-size:19px}
+#ext-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 12px;font-size:15px;color:#605752}
+#ext-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px}
 </style>
 </head>
 <body>
 <nav aria-label="Main">
   <a href="#overview" aria-current="location">Overview</a>
   <a href="#response">Findings</a>
+  <a href="#extension">Extension</a>
   <a href="#exam">Quiz</a>
   <a href="#about">About</a>
 </nav>
@@ -283,6 +295,49 @@ nav a:hover,nav a[aria-current] {color:#963e30;border-color:currentColor}
   </div>
 
   <div id="plot" role="group" aria-label="Estimated responses by year"></div>
+</section>
+  <section class="results-section" id="extension">
+  <h2>Do bigger tax cuts trigger bigger responses?</h2>
+  <p class="subtitle"><em>Our extension: large cuts versus smaller tax changes</em></p>
+  <p>The authors argue that large tax cuts trigger disproportionately larger
+  responses: each percentage point of a big cut should move reported wealth
+  more than a percentage point of a small one. They infer this by comparing
+  different models. We test it directly: we re-estimate their model, but let
+  cuts of at least 0.1 percentage points and all other changes have separate effects.</p>
+  <p id="ext-message" role="status"></p>
+  <div class="model-picker">
+    <label for="ext-view">Show</label>
+    <select id="ext-view" disabled>
+      <option value="both">Large cuts and other changes</option>
+      <option value="large">Large cuts only</option>
+      <option value="small">Other changes only</option>
+      <option value="diff">Difference: large − other</option>
+    </select>
+  </div>
+  <div id="ext-legend"></div>
+  <div id="ext-plot" role="group" aria-label="Estimated responses by size of the tax change"></div>
+  <p class="table-note">Cumulative change in reported wealth per one-percentage-point
+  cut, relative to the year before the change. Vertical bars show 90% confidence
+  intervals. Specification (2), with initial millionaire share × year.</p>
+
+  <table class="results-table">
+    <thead><tr><th scope="col">Five years after the change</th><th scope="col">Estimate</th></tr></thead>
+    <tbody id="ext-rows"></tbody>
+  </table>
+  <p class="table-note">Log points per one-percentage-point cut. Standard errors,
+  clustered by canton, are shown in parentheses.</p>
+
+  <div class="summary-box">
+    <h3>What we find</h3>
+    <ul>
+      <li>Per percentage point, large cuts raise reported wealth after five years by
+      about 48 percentage points more than smaller changes do.</li>
+      <li>But the difference is not statistically significant. </li>
+      <li>The largest cut was 0.4 percentage points, so effects "per percentage point"
+      are an extrapolation. Per 0.1 percentage points, the difference is about
+      4.8 percentage points.</li>
+    </ul>
+  </div>
 </section>
 <section class="results-section" id="exam">
   <h2>Test your understanding</h2>
@@ -558,5 +613,119 @@ function highlightSection(){
 addEventListener("scroll",highlightSection,{passive:true});
 new ResizeObserver(highlightSection).observe(document.body);
 highlightSection();
+</script>
+  <script>
+(() => {
+  const box = document.getElementById("ext-plot");
+  const pick = document.getElementById("ext-view");
+  const legend = document.getElementById("ext-legend");
+  const SERIES = {
+    large: {label: "Large cuts (≥ 0.1 p.p.)", color: "#963e30"},
+    small: {label: "Other changes", color: "#827871"},
+    diff:  {label: "Difference: large − other", color: "#963e30"}
+  };
+  const YEARS = ["3+ years before","2 years before","Reference year","Year of the change",
+    "1 year after","2 years after","3 years after","4 years after","5 years after","6+ years after"];
+  const Z = 1.645;
+  let rows = [];
+  const fmt = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+
+  function draw() {
+    if (!rows.length) return;
+    const keys = pick.value === "both" ? ["large", "small"] : [pick.value];
+    const data = keys.map(k => rows.map(r => ({
+      v: 100 * r[k + "_est"],
+      lo: 100 * (r[k + "_est"] - Z * r[k + "_se"]),
+      hi: 100 * (r[k + "_est"] + Z * r[k + "_se"])
+    })));
+    const all = data.flat().flatMap(p => [p.lo, p.hi]);
+    const rawMin = Math.min(0, ...all), rawMax = Math.max(0, ...all), range = rawMax - rawMin;
+    const step = range > 400 ? 100 : range > 200 ? 50 : range > 80 ? 20 : 10;
+    const min = Math.floor(rawMin / step) * step, max = Math.ceil(rawMax / step) * step;
+    const w = box.clientWidth, h = w < 520 ? 320 : 390;
+    const x = i => 58 + i * (w - 76) / 9;
+    const y = v => 33 + (max - v) * (h - 76) / (max - min);
+    const shift = keys.length > 1 ? 7 : 0;
+
+    let svg = '<svg aria-hidden="true" width="100%" height="' + h + '">';
+    const text = (a, b, t, anchor = "middle") =>
+      svg += '<text x="' + a + '" y="' + b + '" text-anchor="' + anchor + '">' + t + '</text>';
+    for (let v = min; v <= max; v += step) {
+      svg += '<path d="M52 ' + y(v) + ' H' + (w - 8) + '" stroke="' + (v === 0 ? "#827871" : "#eee8e3") + '"/>';
+      text(46, y(v) + 5, v + "%", "end");
+    }
+    svg += '<path d="M' + x(3) + ' 24 V' + y(min) + '" stroke="#963e30" stroke-dasharray="4 4"/>';
+    text(x(3), 15, "Tax change");
+    YEARS.forEach((_, i) => text(x(i), h - 15, i === 0 ? "≤−3" : i === 9 ? "6+" : i - 3));
+
+    data.forEach((pts, s) => {
+      const c = SERIES[keys[s]].color, dx = s ? shift : -shift;
+      pts.forEach((p, i) => {
+        svg += '<path d="M' + (x(i) + dx) + ' ' + y(p.lo) + ' V' + y(p.hi) +
+               '" stroke="' + c + '" stroke-opacity=".3" stroke-width="7" stroke-linecap="round"/>';
+      });
+      svg += '<polyline fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" points="' +
+             pts.map((p, i) => (x(i) + dx) + "," + y(p.v)).join(" ") + '"/>';
+    });
+
+    box.innerHTML = svg + '</svg><div class="ext-points"></div><div hidden id="ext-tip"></div>';
+    const tip = box.querySelector("#ext-tip"), layer = box.querySelector(".ext-points");
+    const hide = () => { tip.hidden = true; box.querySelector(".active")?.classList.remove("active"); };
+    box.onpointerleave = e => { if (e.pointerType === "mouse") hide(); };
+
+    data.forEach((pts, s) => {
+      const k = keys[s], c = SERIES[k].color, dx = s ? shift : -shift;
+      pts.forEach((p, i) => {
+        const btn = document.createElement("button");
+        const label = SERIES[k].label + " · " + YEARS[i];
+        btn.className = "dot";
+        btn.style.cssText = "left:" + (x(i) + dx) + "px;top:" + y(p.v) + "px;--ink:" + c;
+        btn.setAttribute("aria-label", label + ": " + fmt(p.v) + ", 90% interval " + fmt(p.lo) + " to " + fmt(p.hi));
+        btn.onfocus = btn.onpointerenter = btn.onclick = () => {
+          hide(); btn.classList.add("active");
+          tip.innerHTML = label + "<strong>" + fmt(p.v) + "</strong>90% interval: " + fmt(p.lo) + " to " + fmt(p.hi);
+          tip.hidden = false;
+          const pad = tip.offsetWidth / 2;
+          tip.style.left = Math.max(pad, Math.min(w - pad, x(i) + dx)) + "px";
+          tip.style.top = (y(p.v) - 15) + "px";
+        };
+        btn.onblur = hide;
+        btn.onkeydown = e => { if (e.key === "Escape") hide(); };
+        layer.append(btn);
+      });
+    });
+    legend.innerHTML = keys.map(k =>
+      '<span><i style="background:' + SERIES[k].color + '"></i>' + SERIES[k].label + '</span>').join("");
+  }
+
+  function fillTable() {
+    const r5 = rows.find(r => r.event_time === 5);
+    const body = document.getElementById("ext-rows");
+    for (const k of ["large", "small", "diff"]) {
+      const row = body.insertRow();
+      row.innerHTML = '<th scope="row"></th><td></td>';
+      row.cells[0].textContent = SERIES[k].label;
+      row.cells[1].innerHTML = r5[k + "_est"].toFixed(3) +
+        ' <span class="se">(' + r5[k + "_se"].toFixed(3) + ')</span>';
+    }
+  }
+
+  fetch("./extension_results.csv")
+    .then(r => { if (!r.ok) throw new Error("Extension results could not be loaded."); return r.text(); })
+    .then(txt => {
+      const lines = txt.trim().split(/\r?\n/);
+      const head = readFields(lines.shift());
+      rows = lines.map(l => {
+        const f = readFields(l);
+        return Object.fromEntries(head.map((name, i) => [name, parseFloat(f[i])]));
+      });
+      fillTable(); draw(); pick.disabled = false;
+    })
+    .catch(e => { document.getElementById("ext-message").textContent = e.message; });
+
+  pick.onchange = draw;
+  let lastW = 0;
+  new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; draw(); } }).observe(box);
+})();
 </script>
 </body></html>
